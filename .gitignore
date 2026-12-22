@@ -1,3 +1,8 @@
 node_modules
 dist
 map-tools/dump.json
+dist-live
+dist-test
+.env
+.env.*
+!.env.live.example

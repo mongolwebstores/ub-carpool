@@ -1,10 +1,10 @@
 // Small building blocks shared by all screens, plus language and "what am I looking for" settings.
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { mn, type Texts } from '../i18n/mn';
-import { en } from '../i18n/en';
+import { mn, mnLive, type Texts } from '../i18n/mn';
+import { en, enLive } from '../i18n/en';
 import { stopById, stops, type Stop } from '../lib/geo';
 import { clock, minutes, nowUB } from '../data/rules';
-import { nextDay } from '../data/store';
+import { live, nextDay } from '../data/store';
 import type { Dir } from '../data/types';
 import type { Theme } from '../map/style';
 
@@ -56,8 +56,9 @@ export const setUi = (p: Partial<Ui>) => {
 export const useUi = () => useSyncExternalStore((f) => (subs.add(f), () => void subs.delete(f)), getUi);
 export const setDir = (dir: Dir) => setUi({ dir, time: usual[dir], date: nextDay(dir, usual[dir]), focus: null });
 
-export const texts = (): Texts => (ui.lang === 'en' ? en : mn);
-export const useT = () => (useUi().lang === 'en' ? en : mn);
+const words = { mn: live ? { ...mn, ...mnLive } : mn, en: live ? { ...en, ...enLive } : en } as { mn: Texts; en: Texts };
+export const texts = (): Texts => words[ui.lang];
+export const useT = () => words[useUi().lang];
 export const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
 export const stopName = (id: string, lang = ui.lang) => stopById(id)?.[lang] ?? '';
 export const dayName = (t: Texts, date: string) => {

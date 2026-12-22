@@ -4,7 +4,7 @@ Coworkers share cars to work. Drivers post rides, coworkers ask for a seat, the 
 
 **This is build A, a demo.** Everything is stored in the visitor's own browser. No person, car or ride in it is real, and it cannot connect two phones.
 
-> **Do not put real employee data in this demo.** Hidden phone numbers, hidden plates, women-only rides and company separation are shown on screen, but a technical person could read around them. Real protection needs a server (build B).
+> **Do not put real employee data in this demo.** Hidden phone numbers, hidden plates, women-only rides and company separation are shown on screen, but a technical person could read around them. The real version (below) has a server that enforces these rules.
 
 ## Run it
 
@@ -132,11 +132,19 @@ Before you start: open the site on a phone, tap **Жишээ мэдээлэл**,
 - *"Is it live?"* No. Lights are planned rides, not tracked cars.
 - *"What does it cost?"* The pilot is free. The price afterwards is [gap].
 
-## What build B adds
+## The real version
 
-A server that enforces the rules: real login by work email or phone, real rides between phones, hidden phones and plates, separate companies, automatic deletion after 90 days, and a test that two people can never get the same last seat even if they tap together. The screens stay. `src/data/store.ts` is the one file that gets replaced.
+The same screens can run on a real server, so employees share real rides from their own phones. The demo stays separate: `start.bat` always opens the demo with sample people.
 
-Not built, on purpose: relatives, payments, live location, public sign-up, phone-store apps, trips between cities.
+| Command | What opens |
+|---|---|
+| `start.bat` or `npm start` | The demo to show people, at http://127.0.0.1:5196 |
+| `npm run live` | The real version, at http://127.0.0.1:5199. First follow `SUPABASE-SETUP.md` |
+| `npm run test:live` | The real version with a stand-in server on this computer only, at http://127.0.0.1:5200. No account needed; closing it forgets everything |
+
+What the server does: signs people in with an emailed code, keeps companies apart, shows phone and plate only while a ride is confirmed, counts seats under a lock so the last one is given once, refuses men on women-only rides, hides groups under 5 from the company, and deletes ride details after 90 days. The rules are in `supabase/migrations/001_init.sql` and `npm test` checks them. `src/data/remote.ts` talks to the server; `src/data/store.ts` is the demo.
+
+Not built, on purpose: relatives, payments, live location, public sign-up, phone-store apps, trips between cities. Also not built yet: phone notifications, and a screen for reading private reports.
 
 ## Credits
 

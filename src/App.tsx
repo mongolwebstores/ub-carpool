@@ -133,7 +133,7 @@ function MapPane({ path, roads }: { path: string; roads: boolean }) {
     map.current.onRide = (id) => id !== 'draft' && path !== '/rides' && (setUi({ focus: id }), path === '/' && go('/find'), setTimeout(() => document.getElementById('ride-' + id)?.scrollIntoView({ block: 'center', behavior: 'smooth' }), 700));
   }, [ready, path]);
 
-  const none = roads && !trails.length && !path.startsWith('/share') && path !== '/rides';
+  const none = roads && (!store.live || !!s.me) && !trails.length && !path.startsWith('/share') && path !== '/rides';
   useEffect(() => { if (ready) map.current?.hush(none); }, [ready, none]);
   return (
     <div className={'map-pane ' + status + (none ? ' none' : '')}>
@@ -144,7 +144,7 @@ function MapPane({ path, roads }: { path: string; roads: boolean }) {
       {ready && (
         <>
           <div className="zoom"><button className="tool" aria-label={t.zoomIn} onClick={() => map.current?.zoom(1)}>+</button><button className="tool" aria-label={t.zoomOut} onClick={() => map.current?.zoom(-1)}>−</button></div>
-          <p className="planned"><b>{t.sample}</b> {t.planned}</p>
+          <p className="planned">{!store.live && <b>{t.sample}</b>} {t.planned}</p>
         </>
       )}
     </div>
@@ -152,6 +152,14 @@ function MapPane({ path, roads }: { path: string; roads: boolean }) {
 }
 
 type Toast = { id: number; text: string };
+/** Live only: wait for the server's first answer before deciding whether this person still has to join. */
+function Door() {
+  const t = useT();
+  if (!store.isReady()) return <p role="status">{t.loading}</p>;
+  if (store.loadFailed()) return <div className="empty first" role="status"><p>{t.netBad}</p><div className="row"><button className="btn primary" onClick={store.retry}>{t.retry}</button></div></div>;
+  return <Join />;
+}
+
 export default function App() {
   const t = useT();
   const s = store.useApp();
@@ -207,7 +215,9 @@ export default function App() {
     if (path !== '/rides' && ui.showJoin) setUi({ showJoin: null });
   }, [path]);
 
-  const plain = ['/company', '/survey', '/privacy', '/join'].includes(path) || path.startsWith('/after');
+  // the real service shows rides only to people who have joined
+  const closed = store.live && !s.me && (['/find', '/offer', '/rides'].includes(path) || path.startsWith('/after'));
+  const plain = closed || ['/company', '/survey', '/privacy', '/join'].includes(path) || path.startsWith('/after');
   const waiting = s.bookings.filter((b) => b.status === 'requested' && s.rides.find((r) => r.id === b.rideId)?.driverId === 'me').length;
   const nav: [string, string, string][] = [
     ['/find', t.navFind, 'M10 3a5.5 5.5 0 0 1 5.5 5.5c0 4-5.5 8.5-5.5 8.5S4.5 12.5 4.5 8.5A5.5 5.5 0 0 1 10 3zM10 7v3M8.5 8.5h3'],
@@ -242,13 +252,13 @@ export default function App() {
           <button className="tool icon" aria-label={ui.theme === 'night' ? t.themeDay : t.themeNight} onClick={() => setUi({ theme: ui.theme === 'night' ? 'day' : 'night' })}>
             <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">{ui.theme === 'night' ? <path d="M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM10 2v1.5M10 16.5V18M2 10h1.5M16.5 10H18M4.5 4.5l1 1M14.5 14.5l1 1M4.5 15.5l1-1M14.5 5.5l1-1" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /> : <path d="M16.5 12A7 7 0 0 1 8 3.5 7 7 0 1 0 16.5 12z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />}</svg>
           </button>
-          <button className="tool" onClick={() => setDemoOpen(true)}>{t.sample}</button>
+          {store.live ? <a className="tool" href={s.me ? '#/privacy' : '#/join'}>{s.me ? s.me.name : t.joinDone}</a> : <button className="tool" onClick={() => setDemoOpen(true)}>{t.sample}</button>}
         </div>
       </header>
       {!online && <p className="offline" role="status">{t.offline}</p>}
       {!plain && <MapPane path={path} roads={roads} />}
       <main id="main" ref={main} tabIndex={-1}>
-        {path === '/find' ? <Find /> : path === '/offer' ? <Offer roads={roads} /> : path === '/rides' ? <Rides /> : path.startsWith('/after/') ? <After id={path.slice(7)} /> : path === '/join' ? <Join /> : path === '/company' ? <Company /> : path === '/survey' ? <Survey /> : path === '/privacy' ? <Privacy /> : path.startsWith('/share/') ? <Share code={path.slice(7)} /> : <Landing />}
+        {closed || (store.live && path === '/join') ? <Door /> : path === '/find' ? <Find /> : path === '/offer' ? <Offer roads={roads} /> : path === '/rides' ? <Rides /> : path.startsWith('/after/') ? <After id={path.slice(7)} /> : path === '/join' ? <Join /> : path === '/company' ? <Company /> : path === '/survey' ? <Survey /> : path === '/privacy' ? <Privacy /> : path.startsWith('/share/') ? <Share code={path.slice(7)} /> : <Landing />}
       </main>
       <Nav where="bottom" />
       <div className="toasts" role="status" aria-live="polite">{toasts.map((x) => <p key={x.id}>{x.text}</p>)}</div>

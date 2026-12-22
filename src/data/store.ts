@@ -1,6 +1,7 @@
 // Demo storage: everything lives in this browser. Build B replaces this file with Supabase calls;
 // the screens only use the functions exported here.
 import { useSyncExternalStore } from 'react';
+import { company } from '../company';
 import { settings } from '../settings';
 import { freshState } from './sample';
 import {
@@ -20,6 +21,7 @@ function load(): State {
     return freshState();
   }
 }
+export const live: boolean = false;
 let state = load();
 const subs = new Set<() => void>();
 const set = (s: State) => {
@@ -46,6 +48,9 @@ const view = (): State => {
   return (shown = { ...state, rides });
 };
 export const useApp = () => useSyncExternalStore(subscribe, view);
+export const isReady = () => true;
+export const loadFailed = () => false;
+export const retry = () => undefined;
 
 // ---- events: short messages and the moment two lights join ----
 export type AppEvent = { type: 'toast'; key: string; name?: string } | { type: 'joined'; bookingId: string };
@@ -63,7 +68,13 @@ const apply = (r: Result): Result => {
 };
 
 // ---- account ----
-export const join = (name: string) => set({ ...state, me: { id: 'me', name: name.trim() } });
+// The demo accepts its printed sample codes; the live version sends a real code by email.
+export const checkCode = async (code: string) => code.trim().toUpperCase() === company.inviteCode;
+export const sendCode = async (_email: string): Promise<string | null> => null;
+export const verifyCode = async (_email: string, token: string) => token.trim() === '0000';
+export const join = async (name: string, _code = '', _phone = '') => set({ ...state, me: { id: 'me', name: name.trim() } });
+export const signOut = async (): Promise<void> => undefined;
+export const savedCode = () => company.inviteCode;
 export const patchMe = (p: Partial<Person>) => state.me && set({ ...state, me: { ...state.me, ...p } });
 export const saveCar = (car: Car) => patchMe({ car });
 export const deleteMe = () => {
@@ -149,6 +160,17 @@ export const cancelMyRide = (rideId: string, date: string) => {
   say('nCancelled');
 };
 
+/** Stops a repeating ride for good. */
+export const endRide = (rideId: string) => {
+  const today = nowUB().date;
+  set({
+    ...state,
+    rides: state.rides.map((r) => (r.id === rideId ? { ...r, days: [] } : r)),
+    bookings: state.bookings.map((b) => (b.rideId === rideId && b.date >= today && (b.status === 'requested' || b.status === 'accepted') ? { ...b, status: 'cancelled' as const, by: 'driver' as const } : b)),
+  });
+  say('nCancelled');
+};
+
 /** Demo switch: the sample driver of my confirmed ride cancels. */
 export function demoDriverCancels(): boolean {
   const b = [...state.bookings].reverse().find((x) => x.riderId === 'me' && x.status === 'accepted');
@@ -165,7 +187,9 @@ export const finish = (id: string, after?: After) =>
   set({ ...state, bookings: state.bookings.map((b) => (b.id === id ? { ...b, status: 'done' as const, after: { ...b.after, ...after } } : b)) });
 export const report = (r: Report) => set({ ...state, reports: [...state.reports, r] });
 export const block = (id: string) => set({ ...state, blocked: [...new Set([...state.blocked, id])] });
-export const answerSurvey = (a: SurveyAnswer) => set({ ...state, survey: [...state.survey, a] });
+export const answerSurvey = async (a: SurveyAnswer, _code = '') => set({ ...state, survey: [...state.survey, a] });
+/** Live only: the company totals come from the server. The demo computes them from sample data on the company page. */
+export const companyReport = async (): Promise<Record<string, any>> => ({}); // eslint-disable-line @typescript-eslint/no-explicit-any
 
 /** The next day this service can help with: today until the usual hour has passed, then tomorrow. */
 export function nextDay(dir: Dir, time: string): string {

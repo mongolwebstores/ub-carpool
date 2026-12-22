@@ -114,7 +114,7 @@ main > .form { margin-top: 18px; }
 .field > legend { margin-bottom: 8px; }
 .hint { font-size: 14px; font-weight: 400; color: var(--quiet); }
 .error { color: var(--bad); font-weight: 600; }
-input:not([type]), input[type='search'], textarea, .car select { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--head); font-weight: 400; font-size: 16px; }
+input:not([type]), input[type='search'], input[type='email'], input[type='tel'], textarea, .car select { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: 6px; border: 1px solid var(--line); background: var(--card); color: var(--head); font-weight: 400; font-size: 16px; }
 input[aria-invalid='true'] { border-color: var(--bad); }
 ::placeholder { color: var(--quiet); opacity: 1; }
 .segments { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -272,3 +272,5 @@ section.para + section.para { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
+.live .sample { display: none; }
+a.tool { line-height: 38px; text-decoration: none; max-width: 9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

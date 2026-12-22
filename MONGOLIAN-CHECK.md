@@ -23,6 +23,11 @@ Every line passed your Mongolian checker with no findings, but the checker canno
 | Жолоочоор унаагаа цуцлуулах | `demoDriverCancels` | Only in the demo settings |
 | Бүх мэдээлэл зөвхөн таны төхөөрөмж дээр хадгалагдана. | `pr` | Your style guide prefers active verbs. Other option: Бүх мэдээллийг зөвхөн таны төхөөрөмж дээр хадгална. |
 | Таны хариулт нийт дүнд нэмэгдлээ. | `suThanks` | Same point. Other option: Таны хариултыг нийт дүнд нэмлээ. |
+| {name} энэ удаа суулгаж чадахгүй боллоо. | `nDeclined` | Real version: the driver said no. Is it polite enough? |
+| Давтахаа болих | `endRide` | The driver stops a repeating ride for good |
+| Ажлынхаа имэйлээр нэвтэрнэ үү. | `joinDomainBad` | Real version: a private email was used |
+| Код өөр имэйл рүү авах | `joinEmailOther` | Real version: button to change the email |
+| Ирээгүй бол спам хавтсаа харна уу. | `joinVerifyHint` | Real version: is "спам" the usual word? |
 
 ## Place names
 

@@ -19,6 +19,7 @@ const DirAndDay = () => {
     </>
   );
 };
+const none = store.live ? '—' : GAP; // a person may leave phone or plate empty
 const CarLine = ({ car }: { car?: Car }) => {
   const t = useT();
   return car ? <span>{car.model}, {t.colors[car.color] ?? car.color}</span> : null;
@@ -294,8 +295,8 @@ function RiderBooking({ b }: { b: Booking }) {
         <>
           <dl className="facts">
             <div><dt>{t.carModel}</dt><dd><CarLine car={d.car} /></dd></div>
-            <div><dt>{t.plate}</dt><dd>{d.car?.plate}</dd></div>
-            <div><dt>{t.phone}</dt><dd>{d.phone ?? GAP}</dd></div>
+            <div><dt>{t.plate}</dt><dd>{d.car?.plate || none}</dd></div>
+            <div><dt>{t.phone}</dt><dd>{d.phone || none}</dd></div>
           </dl>
           <Messages b={b} />
           <div className="row quietly">
@@ -353,7 +354,7 @@ function DriverRide({ r, date }: { r: Ride; date: string }) {
         const p = person(s, b.riderId);
         return (
           <div className="ask" key={b.id}>
-            <p className="joined"><b>{fill(t.riding, { name: p?.name ?? '' })}</b><span>{stopName(b.stopId, lang)}. {t.phone}: {p?.phone ?? GAP}</span></p>
+            <p className="joined"><b>{fill(t.riding, { name: p?.name ?? '' })}</b><span>{stopName(b.stopId, lang)}. {t.phone}: {p?.phone || none}</span></p>
             <Messages b={b} />
             <button className="btn quiet" onClick={() => (setUi({ showJoin: null }), store.finish(b.id), go('/after/' + b.id))}>{t.finished}</button>
           </div>
@@ -368,6 +369,7 @@ function DriverRide({ r, date }: { r: Ride; date: string }) {
       ) : (
         <button className="btn quiet" onClick={() => setSure(true)}>{t.cancelDay}</button>
       )}
+      {r.days && sure && <button className="btn quiet" onClick={() => (setUi({ showJoin: null }), store.endRide(r.id))}>{t.endRide}</button>}
     </li>
   );
 }

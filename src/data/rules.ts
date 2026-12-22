@@ -61,7 +61,8 @@ export function match(s: State, q: Query, viewer = s.me): Match[] {
 }
 
 let n = 0;
-export const newId = (p: string) => p + Date.now().toString(36) + (n++).toString(36);
+// real ids, so the same id can be sent to the server
+export const newId = (p: string) => globalThis.crypto?.randomUUID?.() ?? p + Date.now().toString(36) + (n++).toString(36);
 
 export function askForSeat(s: State, rideId: string, date: string, stopId: string, riderId: string): Result {
   const ride = s.rides.find((r) => r.id === rideId);
